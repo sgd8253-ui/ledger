@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>انسٹال لنک بنائیں</title>
+<meta name="theme-color" content="#1a8f35">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<style>
+  *{box-sizing:border-box;font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{background:linear-gradient(180deg,#e9f7ee 0%,#f9fcfa 60%);color:#1b2a21;display:flex;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+  .wrap{width:100%;max-width:460px}
+  .logo{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 20px rgba(26,143,53,.3);display:block;margin:10px auto 6px}
+  h1{margin:4px 0 2px;font-size:24px;color:#14702a;text-align:center}
+  .sub{margin:0 0 14px;color:#4b5f53;font-size:14px;line-height:2;text-align:center}
+  .card{background:#fff;border:1px solid #d6ebdc;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  label{display:block;font-size:15px;font-weight:bold;color:#14702a;margin:8px 0 4px}
+  input{width:100%;border:1.5px solid #bcd9c5;border-radius:12px;padding:12px;font-size:15px;background:#fcfffd;color:#1b2a21}
+  input[dir=ltr]{text-align:left}
+  input:focus{outline:none;border-color:#1a8f35;box-shadow:0 0 0 3px rgba(26,143,53,.15)}
+  button{width:100%;border:0;border-radius:14px;padding:14px 12px;font-size:18px;font-weight:bold;cursor:pointer;margin:8px 0 0;color:#fff;background:linear-gradient(180deg,#27ae48,#15803a);box-shadow:0 4px 14px rgba(21,128,58,.35)}
+  button.alt{background:#fff;color:#14702a;border:2px solid #1a8f35;box-shadow:none}
+  button.wa{background:linear-gradient(180deg,#2fd06a,#1a9a4a)}
+  .hide{display:none!important}
+  .err{background:#fdecec;border:1px solid #f0a5a5;color:#8a1c1c;border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:14px;line-height:2}
+  .warn{background:#fff4e5;border:1px solid #f3c27a;color:#7a4a00;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:2}
+  .out{direction:ltr;text-align:left;font-size:14px;word-break:break-all;background:#f1f8f3;border:1px dashed #9bd7ae;border-radius:12px;padding:12px;margin:6px 0;color:#0d4f1d;user-select:all}
+  .hint{font-size:13px;color:#667a6d;line-height:2;margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="icon-192.png" alt="" width="84" height="84">
+  <h1>انسٹال لنک بنائیں</h1>
+  <p class="sub">اپنی ایپ (Apps Script) کا لنک یہاں ڈالیں،<br>گاہکوں کو بھیجنے کے لیے خوبصورت انسٹال لنک مل جائے گا</p>
+
+  <div id="hostWarn" class="warn hide">⚠️ یہ صفحہ انٹرنیٹ والے لنک سے کھولیں، فون کی فائل سے نہیں، ورنہ بنایا گیا لنک گاہک نہیں کھول سکیں گے۔</div>
+
+  <div class="card">
+    <label for="appLink">ایپ کا لنک (/exec پر ختم ہونے والا)</label>
+    <input id="appLink" dir="ltr" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+    <label for="appName">ایپ کا نام (اختیاری)</label>
+    <input id="appName" type="text" maxlength="40" autocomplete="off" placeholder="مثلاً: افضل کمیشن شاپ">
+    <button id="btnMake" type="button">🔗 لنک بنائیں</button>
+    <div id="err" class="err hide"></div>
+  </div>
+
+  <div id="result" class="card hide">
+    <label>آپ کا انسٹال لنک</label>
+    <div id="outLink" class="out"></div>
+    <button id="btnCopy" type="button">📋 لنک کاپی کریں</button>
+    <button id="btnWa" class="wa" type="button">💬 واٹس ایپ پر بھیجیں</button>
+    <button id="btnTry" class="alt" type="button">👀 کھول کر دیکھیں</button>
+    <p class="hint">یہی لنک گاہک کو بھیجیں۔ وہ اسے کھولیں تو سبز آئیکن کے ساتھ "ایپ انسٹال کریں" کا بٹن آئے گا، اور ہوم سکرین پر آئیکن بن جائے گا۔ آئیکن وہی سبز لوگو رہتا ہے۔</p>
+  </div>
+</div>
+<script>
+(function () {
+  var URL_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.\-]+|macros)\/s\/[A-Za-z0-9_\-]{15,300}\/(?:exec|dev)(?:\?[^\s#]*)?$/;
+  var STD_RE = /^https:\/\/script\.google\.com\/macros\/s\/([A-Za-z0-9_\-]{15,300})\/exec$/;
+  function $(id) { return document.getElementById(id); }
+  var made = '';
+  if (!/^https?:$/.test(location.protocol)) $('hostWarn').classList.remove('hide');
+  function showErr(t) { var e = $('err'); e.textContent = t; e.classList.remove('hide'); $('result').classList.add('hide'); }
+  function build() {
+    $('err').classList.add('hide');
+    var raw = $('appLink').value.replace(/[\s​‎‏]+/g, '');
+    var name = $('appName').value.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
+    if (!raw) { showErr('پہلے ایپ کا لنک ڈالیں۔'); return; }
+    if (!URL_RE.test(raw)) { showErr('یہ لنک درست نہیں۔ لنک https://script.google.com/macros/s/ سے شروع ہو کر /exec پر ختم ہونا چاہیے (Apps Script ← Deploy ← Manage deployments ← Web app URL)۔'); return; }
+    // 🔒 (v7) لنک میں اکاؤنٹ کی شناخت (?userId=…) ہو تو ہٹا دیں — ورنہ ہر انسٹال کرنے والے کو آپ کا اکاؤنٹ کھلتا
+    var stripped = raw.split('#')[0].split('?')[0];
+    var hadQuery = (stripped !== raw);
+    raw = stripped;
+    var base = new URL('./', location.href).href;
+    var m = raw.match(STD_RE);
+    var link = base + (m ? '?id=' + m[1] : '?app=' + encodeURIComponent(raw));
+    if (name) link += '&n=' + encodeURIComponent(name);
+    made = link; $('outLink').textContent = link; $('result').classList.remove('hide');
+    if (hadQuery) { var e2 = $('err'); e2.textContent = 'ℹ️ آپ کے لنک میں اکاؤنٹ کی شناخت (؟ کے بعد والا حصہ) تھی، وہ ہٹا دی گئی — تاکہ ہر انسٹال کرنے والا اپنا اکاؤنٹ کھولے۔'; e2.classList.remove('hide'); }
+    try { $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+  }
+  $('btnMake').addEventListener('click', build);
+  $('appLink').addEventListener('keydown', function (e) { if (e.key === 'Enter') build(); });
+  $('btnCopy').addEventListener('click', function () {
+    var b = $('btnCopy');
+    function done() { b.textContent = '✅ کاپی ہو گیا'; setTimeout(function () { b.textContent = '📋 لنک کاپی کریں'; }, 1800); }
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents($('outLink'));
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      try { document.execCommand('copy'); done(); } catch (e) { b.textContent = 'لنک کو دبا کر رکھیں اور کاپی کریں'; }
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(made).then(done, fallback); else fallback();
+  });
+  $('btnWa').addEventListener('click', function () {
+    var name = $('appName').value.trim();
+    var msg = (name ? name + ' — ' : '') + 'ایپ انسٹال کرنے کے لیے یہ لنک کھولیں:\n' + made;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  });
+  $('btnTry').addEventListener('click', function () { window.open(made, '_blank'); });
+})();
+</script>
+</body>
+</html>

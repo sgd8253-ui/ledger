@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لیجر سسٹم — ایپ انسٹال کریں</title>
+<meta name="theme-color" content="#1a8f35">
+<meta name="description" content="لیجر سسٹم کو اپنے موبائل یا کمپیوٹر پر ایپ کی طرح انسٹال کریں">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="لیجر">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  /* ڈیفالٹ ایپ کا لنک نیچے اسکرپٹ کے شروع میں DEFAULT_APP_URL میں ہے */
+  *{box-sizing:border-box;font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',Tahoma,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{background:linear-gradient(180deg,#e9f7ee 0%,#f9fcfa 60%);color:#1b2a21;display:flex;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+  .wrap{width:100%;max-width:440px;text-align:center}
+  .logo{width:132px;height:132px;border-radius:30px;box-shadow:0 10px 28px rgba(26,143,53,.35);margin:18px auto 10px;display:block}
+  h1{margin:6px 0 2px;font-size:28px;color:#14702a}
+  .sub{margin:0 0 18px;color:#4b5f53;font-size:15px;line-height:2}
+  .card{background:#fff;border:1px solid #d6ebdc;border-radius:16px;padding:14px 14px;margin:12px 0;text-align:right;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .card h2{margin:0 0 6px;font-size:17px;color:#14702a}
+  .card p,.card li{font-size:15px;line-height:2.1;margin:0}
+  .card ol{margin:4px 0 0;padding:0 22px 0 0}
+  button.btn{width:100%;border:0;border-radius:14px;padding:15px 12px;font-size:19px;font-weight:bold;cursor:pointer;margin:7px 0;color:#fff}
+  .b-install{background:linear-gradient(180deg,#27ae48,#15803a);box-shadow:0 4px 14px rgba(21,128,58,.4)}
+  button.b-open{background:#fff;color:#14702a;border:2px solid #1a8f35}
+  .hide{display:none!important}
+  .warn{background:#fff4e5;border:1px solid #f3c27a;color:#7a4a00;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:14px;line-height:2;text-align:right}
+  .ok{background:#e8f8ee;border:1px solid #9bd7ae;color:#14702a}
+  .foot{margin:18px 0 4px;color:#7b8d82;font-size:12px}
+  kbd{background:#eef4f0;border:1px solid #cfe0d4;border-radius:6px;padding:0 6px;font-size:14px}
+  /* ⚡ (v9) چلتی ایپ: شیل (shell.js) کی اسکرین — آئی فریم پوری سکرین پر، اوپر نیٹ کی پٹی */
+  html.app,html.app body{height:100%;overflow:hidden;padding:0;margin:0;display:block;background:#f3faf5;direction:rtl}
+  html.app .wrap{display:none!important}
+  iframe.__pg{position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#fff}
+  #__busy{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#14702a;font-size:15px;font-weight:bold;background:rgba(243,250,245,0)}
+  #__busy.on{display:flex}#__busy.show{background:rgba(243,250,245,.75)}
+  #__busy .sp{width:46px;height:46px;border:5px solid #cfe9d6;border-top-color:#1a8f35;border-radius:50%;animation:__s .8s linear infinite;opacity:0}
+  #__busy .tx{opacity:0}#__busy.show .sp,#__busy.show .tx{opacity:1}
+  @keyframes __s{to{transform:rotate(360deg)}}
+  #__fail{position:fixed;left:12px;right:12px;bottom:14px;z-index:2147483001;display:none;background:#fff;border:2px solid #c0392b;border-radius:14px;padding:12px;text-align:center;box-shadow:0 6px 22px rgba(0,0,0,.3);color:#222;font-size:15px;line-height:2}
+  #__fail button{border:none;border-radius:10px;padding:10px 16px;margin:4px;font-weight:bold;font-size:15px;cursor:pointer;font-family:inherit}
+  #__net{position:fixed;top:3px;left:50%;transform:translateX(-50%);z-index:2147483002;display:none;max-width:94%;padding:3px 12px;border-radius:14px;font-size:12px;font-weight:bold;line-height:1.9;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none;text-align:center}
+  #__net.off{background:#c0392b}#__net.sync{background:#e67e22}#__net.ok{background:#1a8f35}
+  #__stale{position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483002;display:none;background:#fff8e1;border:1px solid #f1c40f;border-radius:12px;padding:6px 10px;font-size:13px;line-height:2;text-align:center;color:#5d4600;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+  #__stale button{border:none;border-radius:8px;padding:4px 12px;margin-right:8px;font-weight:bold;font-family:inherit;background:#1a8f35;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="icon-192.png" alt="لیجر سسٹم" width="132" height="132">
+  <h1 id="appName">لیجر سسٹم</h1>
+  <p class="sub">بل بک · کیش بک · کھاتے · سٹاک<br>ایک بار انسٹال کریں، پھر یوٹیوب یا واٹس ایپ کی طرح آئیکن سے کھولیں<br><b>نیٹ بند ہو تب بھی چلتی ہے</b> — ڈیٹا فون میں رکھتی ہے اور نیٹ آتے ہی خود شیٹ میں بھیج دیتی ہے</p>
+
+  <div id="cfgWarn" class="warn hide">⚠️ ایپ کا لنک درست نہیں۔ لنک بنانے والے صفحے (<b>make.html</b>) سے نیا لنک بنائیں۔</div>
+  <div id="inAppWarn" class="warn hide">⚠️ آپ یہ لنک کسی ایپ (فیس بک / انسٹاگرام وغیرہ) کے اندر کھول رہے ہیں، یہاں انسٹال نہیں ہوتا۔ اوپر کونے کے ⋮ سے <b>"Chrome میں کھولیں"</b> (آئی فون پر <b>Safari</b>) منتخب کریں۔</div>
+  <div id="doneMsg" class="warn ok hide">✅ ایپ انسٹال ہو چکی ہے۔ اپنے ہوم سکرین / ڈیسک ٹاپ پر لیجر کا آئیکن دیکھیں۔</div>
+
+  <div id="installNote" class="warn hide">ℹ️ آپ کے براؤزر نے انسٹال کی کھڑکی خود نہیں دی — نیچے دیے مراحل سے انسٹال کریں (صرف 3 ٹچ)۔</div>
+  <button id="btnInstall" class="btn b-install" type="button">📲 ایپ انسٹال کریں</button>
+  <button id="btnOpen" class="btn b-open" type="button">🌐 ابھی کھولیں (انسٹال کیے بغیر)</button>
+
+  <div id="helpIos" class="card hide">
+    <h2>🍎 آئی فون / آئی پیڈ (Safari)</h2>
+    <ol>
+      <li>نیچے والے بٹن <b>شیئر ⬆️</b> کو دبائیں</li>
+      <li><b>"Add to Home Screen"</b> (ہوم سکرین میں شامل کریں) چنیں</li>
+      <li>اوپر <b>Add</b> دبائیں — لیجر کا آئیکن ہوم سکرین پر آ جائے گا</li>
+    </ol>
+  </div>
+  <div id="helpAndroid" class="card hide">
+    <h2>🤖 اینڈرائیڈ (Chrome)</h2>
+    <p>اگر اوپر انسٹال کا بٹن نہ آئے تو: Chrome کے <b>⋮</b> مینو میں <b>"Install app"</b> یا <b>"Add to Home screen"</b> دبائیں۔</p>
+  </div>
+  <div id="helpDesktop" class="card hide">
+    <h2>💻 کمپیوٹر (Chrome / Edge)</h2>
+    <p>اگر بٹن نہ آئے تو ایڈریس بار کے دائیں طرف <b>انسٹال ⊕</b> کا نشان دبائیں۔ ڈیسک ٹاپ اور سٹارٹ مینو میں آئیکن بن جائے گا۔<br>سفاری (میک): <b>File ← Add to Dock</b>۔</p>
+  </div>
+
+  <p class="foot">آئیکن سے ایپ کھولنے پر آپ خود بخود لاگ اِن صفحے پر پہنچ جائیں گے</p>
+</div>
+
+<script>
+/* ⚙️ ڈیفالٹ ایپ: اگر لنک میں کچھ نہ ہو تو یہی ایپ کھلے گی */
+var DEFAULT_APP_URL = 'https://script.google.com/macros/s/AKfycbyWvG_9VkvmHfZxWacmpTvjY0xbPzbZ-0xe3qLAh1er9XSiC_WmxEtJZBCE2vPU22wkGQ/exec';
+var DEFAULT_NAME = 'لیجر سسٹم';
+
+(function () {
+  // ⚡ (v9) service worker سب سے پہلے: ایپ کی فائلیں فون میں محفوظ ہوں تاکہ بغیر نیٹ بھی کھلے
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|MicroMessenger|; wv\)/i.test(ua);
+  function $(id) { return document.getElementById(id); }
+  function show(id) { var e = $(id); if (e) e.classList.remove('hide'); }
+  function hide(id) { var e = $(id); if (e) e.classList.add('hide'); }
+  // صرف گوگل Apps Script کے لنک قبول (تاکہ کوئی اور سائٹ پر بھیجنے کا غلط استعمال نہ ہو)
+  var URL_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.\-]+|macros)\/s\/[A-Za-z0-9_\-]{15,300}\/(?:exec|dev)(?:\?[^\s#]*)?$/;
+  function urlOk(u) { return URL_RE.test(String(u || '')); }
+  function standalone() {
+    try {
+      return (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches ||
+              window.matchMedia('(display-mode: minimal-ui)').matches || window.matchMedia('(display-mode: window-controls-overlay)').matches ||
+              window.navigator.standalone === true);
+    } catch (e) { return false; }
+  }
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  // ⚡ (v9) ایپ اسی صفحے کے اندر چلاتے ہیں (پہلے script.google.com پر بھیج دیتے تھے): shell.js آئی فریم میں صفحے کھولتا ہے اور انہیں فون میں محفوظ رکھتا ہے
+  var running = false;
+  function runApp(appUrl, entryParams) {
+    if (running) return true;
+    if (!urlOk(appUrl)) return false;
+    running = true;
+    store('ledger_opened', '1');
+    document.documentElement.classList.add('app');
+    var d = document.createElement('div');
+    d.innerHTML = '<div id="__busy" class="on show"><div class="sp"></div><div class="tx">کھل رہا ہے…</div></div><div id="__fail"></div><div id="__net"></div><div id="__stale">⚠️ سرور سے رابطہ نہیں ہوا — محفوظ صفحہ دکھایا جا رہا ہے <button id="__staleBtn" type="button">🔄 تازہ کریں</button></div>';
+    while (d.firstChild) document.body.appendChild(d.firstChild);
+    window.__SHELL_CFG = { appUrl: appUrl, standalone: standalone(), entry: entryParams || {} };
+    var sc = document.createElement('script'); sc.src = 'shell.js'; document.body.appendChild(sc);
+    return true;
+  }
+  function queryObj(q) { var o = {}; q.forEach(function (v, k) { o[k] = v; }); return o; }
+
+  // 1) لنک سے ایپ اور نام معلوم کریں:  ?id=<ڈپلائمنٹ آئی ڈی>&n=<نام>   یا   ?app=<پورا /exec لنک>
+  var q = new URLSearchParams(location.search);
+  var qid = q.get('id'), qapp = q.get('app');
+  var APP_URL = '';
+  if (qid && /^[A-Za-z0-9_\-]{15,300}$/.test(qid)) APP_URL = 'https://script.google.com/macros/s/' + qid + '/exec';
+  else if (qapp && urlOk(qapp)) APP_URL = qapp;
+  // 🔒 (v7) ایپ کے لنک میں اکاؤنٹ کی شناخت (?userId=…&tenantSheetId=…) ہو تو ہٹا دیں — انسٹال کرنے والا ہر شخص اپنا لاگ اِن / اکاؤنٹ بنائیں کرے، بنانے والے کا اکاؤنٹ نہ کھلے
+  function noIdentity(u) { return String(u || '').split('#')[0].split('?')[0]; }
+  if (APP_URL) APP_URL = noIdentity(APP_URL);
+  var fromQuery = !!APP_URL;
+  if (!APP_URL && standalone()) { var sv = load('ledger_app'); if (urlOk(sv)) APP_URL = noIdentity(sv); }
+  // 🚚 (v56) اگر اس فون کا اکاؤنٹ شیل نے دوسرے پراجیکٹ پر پہنچایا تھا (ledger_app_sticky) تو لنک/آئیکن آگے سے وہیں کھلے
+  if (!APP_URL && load('ledger_app_sticky') === '1') { var sk = load('ledger_app'); if (urlOk(sk)) APP_URL = noIdentity(sk); }
+  if (!APP_URL) APP_URL = DEFAULT_APP_URL;
+  if (fromQuery) { store('ledger_app', APP_URL); store('ledger_app_sticky', q.get('sw') === '1' ? '1' : '0'); }
+
+  var NAME = String(q.get('n') || q.get('name') || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40) || DEFAULT_NAME;
+  var SHORT = NAME.length > 14 ? NAME.slice(0, 14) : NAME;
+
+  // 1.5) (v6) اس فون پر پہلے ایک بار ایپ کھل چکی ہو تو یہ صفحہ دوبارہ نہیں دکھاتے — سیدھا اکاؤنٹ۔ (انسٹال کرنا ہو تو لنک کے آخر میں ?stay=1 لگا کر آئیں)
+  var STAY = !!q.get('stay');
+  if (standalone()) store('ledger_opened', '1');
+  if (!standalone() && !STAY && load('ledger_opened') === '1' && urlOk(APP_URL)) { if (runApp(APP_URL, queryObj(q))) return; }
+
+  // 2) آئیکن سے کھولا گیا (انسٹال شدہ ایپ) → سیدھا اصل ایپ پر
+  if (standalone() && urlOk(APP_URL)) { if (runApp(APP_URL, queryObj(q))) return; }   // آئیکن سے کھولا: shell.js entry میں installed=1 خود لگاتا ہے (انسٹال کا بٹن نہ دکھے)
+
+  // 3) صفحے پر نام لگائیں، اور اگر لنک میں اپنی ایپ دی گئی ہو تو اسی کے مطابق انسٹال فائل بنائیں
+  $('appName').textContent = NAME;
+  document.title = NAME + ' — ایپ انسٹال کریں';
+  var mt = $('metaAppTitle'); if (mt) mt.setAttribute('content', SHORT);
+  if (fromQuery || NAME !== DEFAULT_NAME) {
+    try {
+      var base = new URL('./', location.href).href;
+      var start = location.href.split('#')[0];
+      var m = {
+        id: start, name: NAME, short_name: SHORT, description: NAME, lang: 'ur', dir: 'rtl',
+        start_url: start, scope: base, display: 'standalone', orientation: 'portrait',
+        background_color: '#f3faf5', theme_color: '#1a8f35',
+        icons: [
+          { src: base + 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: base + 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: base + 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ]
+      };
+      var blob = new Blob([JSON.stringify(m)], { type: 'application/manifest+json' });
+      document.querySelector('link[rel="manifest"]').setAttribute('href', URL.createObjectURL(blob));
+    } catch (e) {}
+  }
+
+  if (!urlOk(APP_URL)) show('cfgWarn');
+  if (inApp) show('inAppWarn');
+  $('btnOpen').addEventListener('click', function () { if (!runApp(APP_URL, {})) show('cfgWarn'); });
+
+  // 📲 (v8) انسٹال کا بٹن ہمیشہ نظر آتا ہے (پہلے صرف براؤزر کے اشارے کے بعد آتا تھا اور کبھی نہ آتا / غائب ہو جاتا)۔
+  // براؤزر نے ایک کلک والی کھڑکی دی ہو تو وہ کھلتی ہے؛ ورنہ نیچے کے مراحل نمایاں ہو جاتے ہیں۔ مراحل کے کارڈ کبھی نہیں چھپتے۔
+  var deferred = null;
+  var helpId = isIOS ? 'helpIos' : (isAndroid ? 'helpAndroid' : 'helpDesktop');
+  function flashHelp() {
+    show('installNote');
+    var h = $(helpId);
+    if (h) {
+      show(helpId);
+      try { h.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      h.style.transition = 'box-shadow .3s'; h.style.boxShadow = '0 0 0 4px #f1c40f';
+      setTimeout(function () { h.style.boxShadow = ''; }, 2500);
+    }
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    hide('installNote');
+  });
+  $('btnInstall').addEventListener('click', function () {
+    if (inApp) { show('inAppWarn'); try { $('inAppWarn').scrollIntoView({ block: 'center' }); } catch (e) {} return; }
+    if (!deferred) { flashHelp(); return; }
+    var d = deferred; deferred = null;      // ایک پرامپٹ ایک ہی بار چلتا ہے
+    try {
+      d.prompt();
+      d.userChoice.then(function (c) {
+        if (c && c.outcome === 'accepted') { hide('btnInstall'); hide('installNote'); show('doneMsg'); }
+        else flashHelp();                    // منسوخ کیا تو بٹن رہتا ہے؛ مراحل دکھا دیں
+      });
+    } catch (e) { flashHelp(); }
+  });
+  window.addEventListener('appinstalled', function () { store('ledger_opened', '1'); hide('btnInstall'); hide('installNote'); show('doneMsg'); });
+
+  if (isIOS) show('helpIos');
+  else if (isAndroid) show('helpAndroid');
+  else show('helpDesktop');
+
+})();
+</script>
+</body>
+</html>
